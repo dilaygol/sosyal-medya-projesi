@@ -1,0 +1,161 @@
+$bg-dark: #131022;
+$border: #2f2b4a;
+$primary: #3713ec;
+
+.sidebar-left {
+    width: 250px;
+    position: fixed;
+    left: 40px;
+    top: 57px;
+    /* Navbar height */
+    height: calc(100vh - 57px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 20px;
+    border-right: 1px solid $border;
+    background-color: $bg-dark;
+    z-index: 90;
+
+    @media(max-width: 1000px) {
+        display: none;
+    }
+
+    .menu-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    /* Menu items styling remains the same... */
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        /* Space between icon and text */
+        padding: 12px 16px;
+        border-radius: 40px;
+        /* Pill shape */
+        color: white;
+        /* Assuming $text-color is white or similar */
+        text-decoration: none;
+        font-size: 1.3rem;
+        /* Slightly larger font */
+        transition: background 0.2s, color 0.2s;
+        cursor: pointer;
+        margin-bottom: 20px;
+        /* Increased space between items */
+
+        &:hover {
+            background-color: rgba($primary, 0.1);
+            color: $primary;
+        }
+
+        &.active {
+            font-weight: bold;
+            color: $primary;
+
+            .icon {
+                font-variation-settings: 'FILL' 1;
+                /* Material Symbols filled state if available */
+            }
+        }
+
+        .icon {
+            font-size: 1.5rem;
+
+            &.material-symbols-outlined {
+                font-size: 1.5rem !important;
+            }
+        }
+    }
+
+    .post-btn-container {
+        margin-top: 20px;
+        width: 100%;
+    }
+
+    .btn-sidebar-post {
+        background-color: $primary;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        width: 100%;
+        padding: 15px 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba($primary, 0.3);
+        transition: all 0.2s;
+
+        &:hover {
+            background-color: darken($primary, 5%);
+            transform: translateY(-2px);
+        }
+    }
+
+    .mt-auto {
+        margin-top: auto;
+    }
+}
+
+/* Modal Styles - Global or scoped here */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 2000;
+    display: flex;
+    align-items: flex-start;
+    /* Align to top */
+    justify-content: center;
+    padding-top: 100px;
+    /* Offset from top */
+
+    .modal-content-post {
+        background: #131022;
+        /* Use hardcoded or variable if imports work. Assuming $bg-dark */
+        width: 600px;
+        max-width: 90%;
+        border-radius: 16px;
+        border: 1px solid #2f2b4a;
+        padding: 20px;
+        position: relative;
+
+        ::ng-deep app-create-post {
+            .create-post-card {
+                border-bottom: none;
+            }
+
+            textarea {
+                min-height: 100px;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 10;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+        }
+    }
+}

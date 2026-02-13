@@ -1,0 +1,239 @@
+<app-navbar></app-navbar>
+
+<div class="layout-container" *ngIf="profileUser; else notFound">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="profile-main">
+
+    <!-- Header -->
+    <div class="profile-header">
+      <div class="banner">
+        <img
+          [src]="profileUser.bannerImage || 'https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=1000&auto=format&fit=crop'"
+          alt="Banner">
+      </div>
+
+      <div class="header-content">
+        <div class="top-row">
+          <!-- Avatarda resim varsa onu göster, yoksa baş harf -->
+          <div class="avatar-large">
+            <img *ngIf="profileUser.profilePhotoUrl" [src]="profileUser.profilePhotoUrl" alt="Avatar">
+            <span *ngIf="!profileUser.profilePhotoUrl">{{ profileUser.username.charAt(0).toUpperCase() }}</span>
+          </div>
+
+          <div class="actions">
+            <button *ngIf="isOwnProfile" (click)="openEditModal()" class="btn-outline">Edit Profile</button>
+            <button *ngIf="!isOwnProfile" (click)="onFollowToggle()" class="btn-primary"
+              [class.following]="isFollowing">
+              {{ isFollowing ? 'Unfollow' : 'Follow' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="user-info">
+          <h1>
+            <span class="name-text">{{ profileUser.fullName || profileUser.username }}</span>
+            <span class="material-symbols-outlined badge" *ngIf="true">verified</span>
+          </h1>
+          <span class="handle">@{{ profileUser.username }}</span>
+
+          <p class="bio">{{ profileUser.bio || 'No biography yet.' }}</p>
+
+          <div class="stats">
+            <span><strong>{{ userPosts.length }}</strong> Posts</span>
+            <span class="clickable" (click)="openFollowersList('following')"><strong>{{ profileUser.following?.length ||
+                0 }}</strong> Following</span>
+            <span class="clickable" (click)="openFollowersList('followers')"><strong>{{ profileUser.followers?.length ||
+                0 }}</strong> Followers</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="profile-tabs">
+      <div class="tab" [class.active]="activeTab === 'posts'" (click)="setActiveTab('posts')">Posts</div>
+      <div class="tab" *ngIf="isOwnProfile" [class.active]="activeTab === 'likes'" (click)="setActiveTab('likes')">Likes
+      </div>
+    </div>
+
+    <!-- Feed List -->
+    <div class="feed-list">
+      <div *ngFor="let post of displayedPosts" class="post-card" (click)="openPostDetail(post)">
+
+        <!-- Post Header -->
+        <div class="post-header-simple">
+          <div class="header-left">
+            <div class="avatar-small">
+              <img *ngIf="post.authorProfileImage" [src]="post.authorProfileImage" alt="Avatar" class="avatar-img">
+              <span *ngIf="!post.authorProfileImage">{{ post.authorUsername.charAt(0).toUpperCase() }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="name">{{ post.authorUsername }}</span>
+              <span class="dot">·</span>
+              <span class="time">{{ (post.editedDate || post.creationDate) | timeAgo }}</span>
+              <span *ngIf="post.isEdited" class="edited-label"
+                style="color: #a19db9; font-size: 0.8rem; margin-left: 5px;">(Edited)</span>
+              <button *ngIf="post.authorUsername !== currentUser?.username" class="btn-follow-sm"
+                [class.following]="isFollowingUser(post.authorUsername)"
+                (click)="onToggleFollow(post.authorUsername, $event)">
+                {{ isFollowingUser(post.authorUsername) ? 'Unfollow' : 'Follow' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Menu Button (Only for post owner) -->
+          <div class="post-options" *ngIf="post.authorUsername === currentUser?.username">
+            <button class="btn-options" (click)="toggleMenu(post.id, $event)">
+              <span class="material-symbols-outlined">more_horiz</span>
+            </button>
+            <div class="options-menu" *ngIf="openMenuId === post.id" (click)="$event.stopPropagation()">
+              <button (click)="onStartEdit(post)">
+                <span class="material-symbols-outlined">edit</span> Edit
+              </button>
+              <button class="btn-delete" (click)="requestDeletePost(post.id)">
+                <span class="material-symbols-outlined">delete</span> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-content">
+          <!-- Edit Form -->
+          <div *ngIf="editingPostId === post.id" class="edit-form" (click)="$event.stopPropagation()">
+            <textarea [(ngModel)]="editContent" rows="3"></textarea>
+
+            <div class="edit-image-section">
+              <input type="text" [(ngModel)]="editImageUrl" placeholder="Image URL" class="edit-input-url">
+
+              <div class="edit-image-preview" *ngIf="editImageUrl">
+                <img [src]="editImageUrl" alt="Preview" onerror="this.style.display='none'">
+                <button class="btn-remove-edit-image" (click)="removeEditImage()">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="edit-actions">
+              <button class="btn-cancel" (click)="onCancelEdit()">Cancel</button>
+              <button class="btn-save" (click)="onSaveEdit()">Save</button>
+            </div>
+          </div>
+
+          <!-- Normal Content -->
+          <div *ngIf="editingPostId !== post.id">
+            <p>{{ post.content }}</p>
+            <div *ngIf="post.imageUrl" class="post-image-wrapper">
+              <img [src]="post.imageUrl" alt="Post content" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+
+        <div class="post-actions">
+          <button class="action-btn like-btn" [class.liked]="isLikedByMe(post)"
+            (click)="$event.stopPropagation(); onLike(post.id)">
+            <span *ngIf="isLikedByMe(post)" class="material-symbols-outlined filled-icon">favorite</span>
+            <span *ngIf="!isLikedByMe(post)" class="material-symbols-outlined">favorite_border</span>
+            <span class="count">{{ post.likes.length || '' }}</span>
+          </button>
+          <button class="action-btn" (click)="$event.stopPropagation(); openPostDetail(post)">
+            <span class="material-symbols-outlined">chat_bubble_outline</span>
+            <span>{{ post.comments.length || '' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="displayedPosts.length === 0" class="empty-state">
+        <span *ngIf="activeTab === 'posts'">No posts yet.</span>
+        <span *ngIf="activeTab === 'likes'">No liked posts yet.</span>
+      </div>
+
+      <!-- Load More Button -->
+      <div *ngIf="hasMorePosts()" class="load-more-container">
+        <button class="btn-load-more" (click)="loadMore()">
+          Load More
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <aside class="sidebar-right">
+    <app-user-search></app-user-search>
+  </aside>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" *ngIf="editProfileModalOpen">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Profile</h2>
+        <button class="close-btn" (click)="closeEditModal()">✕</button>
+      </div>
+      <form [formGroup]="editProfileForm" (ngSubmit)="saveProfile()">
+
+
+        <label>Name</label>
+        <input formControlName="fullName" type="text" placeholder="Your Name" maxlength="25">
+
+        <label>Username</label>
+        <input type="text" [value]="profileUser?.username" disabled class="disabled-input">
+
+        <label>Bio</label>
+        <textarea formControlName="bio" placeholder="Bio"></textarea>
+
+        <label>Profile Image URL</label>
+        <div class="input-with-preview">
+          <input formControlName="profilePhotoUrl" type="text" placeholder="https://...">
+          <div class="preview-box avatar-preview" *ngIf="editProfileForm.get('profilePhotoUrl')?.value">
+            <img [src]="editProfileForm.get('profilePhotoUrl')?.value" alt="Avatar Preview"
+              onerror="this.style.display='none'">
+            <button class="btn-remove-preview" (click)="removeProfilePhoto()" type="button">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+
+        <label>Banner Image URL</label>
+        <div class="input-with-preview">
+          <input formControlName="bannerImage" type="text" placeholder="https://...">
+          <div class="preview-box banner-preview" *ngIf="editProfileForm.get('bannerImage')?.value">
+            <img [src]="editProfileForm.get('bannerImage')?.value" alt="Banner Preview"
+              onerror="this.style.display='none'">
+            <button class="btn-remove-preview" (click)="removeBannerImage()" type="button">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn-save" [disabled]="editProfileForm.invalid">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <app-confirmation-modal *ngIf="deletePostId" title="Delete Post?"
+    message="Are you sure you want to delete this post? This action cannot be undone." (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()">
+  </app-confirmation-modal>
+
+  <!-- Post Detail Modal -->
+  <app-post-detail *ngIf="selectedPost" [post]="selectedPost" (close)="closePostDetail()"></app-post-detail>
+
+  <!-- Followers/Following Modal -->
+  <app-followers-list *ngIf="showFollowersList && profileUser"
+    [userList]="followersListType === 'followers' ? (profileUser.followers || []) : (profileUser.following || [])"
+    [listType]="followersListType" [currentUser]="currentUser" (close)="closeFollowersList()"></app-followers-list>
+
+</div>
+
+<ng-template #notFound>
+  <div class="not-found">
+    <h2>User not found <span class="material-symbols-outlined"
+        style="vertical-align: bottom;">sentiment_dissatisfied</span></h2>
+    <a routerLink="/feed">Go Home</a>
+  </div>
+</ng-template>

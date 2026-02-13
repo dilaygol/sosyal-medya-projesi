@@ -1,0 +1,34 @@
+<div class="user-search-container">
+    <div class="search-header">
+        <h3>Search Users</h3>
+    </div>
+
+    <div class="search-input-wrapper">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input type="text" [(ngModel)]="searchQuery" (input)="onSearchChange()" placeholder="Search users..."
+            class="search-input" />
+    </div>
+
+    <div class="search-results">
+        <div *ngFor="let user of displayedUsers" class="user-result-item" [routerLink]="['/profile', user.username]">
+            <div class="user-avatar">
+                <img *ngIf="user.profilePhotoUrl" [src]="user.profilePhotoUrl" alt="Avatar">
+                <span *ngIf="!user.profilePhotoUrl">{{ user.username.charAt(0).toUpperCase() }}</span>
+            </div>
+            <div class="user-info">
+                <div class="user-name">{{ user.fullName || user.username }}</div>
+                <div class="user-handle">@{{ user.username }}</div>
+            </div>
+        </div>
+
+        <div *ngIf="hasMoreUsers()" class="show-more-container">
+            <button class="btn-show-more" (click)="toggleShowAll()">
+                Show More ({{ filteredUsers.length - displayLimit }} more)
+            </button>
+        </div>
+
+        <div *ngIf="searchQuery && filteredUsers.length === 0" class="no-results">
+            No users found
+        </div>
+    </div>
+</div>

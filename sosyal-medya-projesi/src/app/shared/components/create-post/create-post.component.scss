@@ -1,0 +1,180 @@
+@import '../../../../styles.scss';
+
+// Copied from feed.component.scss to make it reusable
+$bg-dark: #131022; // Çok koyu lacivert
+$surface-dark: #1d1c27; // Kart rengi
+$primary: #3713ec; // Mavi buton rengi
+$border: #2f2b4a;
+$text-main: #ffffff;
+$text-muted: #a19db9;
+
+.create-post-card {
+    padding: 0; // Padding handled by parent container or context
+    /* removed border-bottom as it depends on context */
+
+    .cp-layout {
+        display: flex;
+        gap: 12px;
+    }
+
+    .avatar {
+        width: 48px;
+        height: 48px;
+        background: $text-muted;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: $bg-dark;
+        font-weight: bold;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+
+    .cp-form {
+        flex: 1;
+
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.25rem;
+            /* Larger input text */
+            outline: none;
+            resize: none;
+            min-height: 50px;
+            /* Taller input area */
+            font-family: inherit;
+            padding-top: 14px;
+            padding-bottom: 0;
+            margin-top: 0;
+            margin-bottom: 5px;
+
+            &::placeholder {
+                color: $text-muted;
+            }
+        }
+
+        .input-url {
+            width: 100%;
+            background: $surface-dark;
+            border: 1px solid $border;
+            border-radius: 8px;
+            padding: 6px;
+            color: $text-muted;
+            margin-bottom: 10px;
+
+            input {
+                width: 100%;
+                background: transparent;
+                border: none;
+                color: white;
+                outline: none;
+            }
+        }
+
+        .image-preview {
+            margin-bottom: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid $border;
+            max-height: 200px;
+            display: flex;
+            justify-content: center;
+            background-color: black;
+            position: relative;
+
+            img {
+                max-width: 100%;
+                max-height: 200px;
+                object-fit: contain;
+            }
+
+            .btn-remove-image {
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: rgba(0, 0, 0, 0.6); // Hafif şeffaf siyah
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.3); // Hafif bir çerçeve
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 14px;
+                padding: 0;
+                line-height: 1;
+                transition: all 0.2s;
+                backdrop-filter: blur(4px); // Arka planı hafif bulanıklaştır
+
+                &:hover {
+                    background: rgba(255, 255, 255, 0.2); // Stil temasına uygun koyu gri/açık şeffaflık
+                    color: white;
+                    transform: scale(1.05);
+                }
+            }
+        }
+
+        .cp-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid $border;
+            padding-top: 10px;
+            margin-top: 5px;
+
+            .cp-actions-left {
+                display: flex;
+                gap: 10px;
+
+                .btn-icon {
+                    background: transparent;
+                    border: none;
+                    cursor: pointer;
+                    font-size: 1.1rem;
+
+                    .material-symbols-outlined {
+                        font-size: 1.2rem !important; // Slightly larger for visibility
+                    }
+
+                    border-radius: 50%;
+                    transition: background 0.2s,
+                    color 0.2s;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: $primary;
+
+                    &:hover {
+                        background: rgba($primary, 0.1);
+                        color: $primary;
+                    }
+
+                    // Re-apply specific styling if needed, matching feed
+                    .material-symbols-outlined {
+                        color: $primary;
+                    }
+                }
+            }
+
+            .btn-post {
+                background: $primary;
+                color: white;
+                border: none;
+                padding: 8px 20px;
+                border-radius: 20px;
+                font-weight: bold;
+                cursor: pointer;
+
+                &:disabled {
+                    opacity: 0.5;
+                    cursor: default;
+                }
+            }
+        }
+    }
+}

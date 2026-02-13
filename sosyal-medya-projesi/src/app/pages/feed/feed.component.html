@@ -1,0 +1,138 @@
+<app-navbar></app-navbar>
+
+<div class="layout-container">
+
+  <app-sidebar></app-sidebar>
+
+  <main class="feed-main">
+
+    <div class="feed-header">
+      <div class="tab-item" [class.active]="activeTab === 'foryou'" (click)="setActiveTab('foryou')">
+        <span>For you</span>
+        <div class="indicator" *ngIf="activeTab === 'foryou'"></div>
+      </div>
+      <div class="tab-item" [class.active]="activeTab === 'following'" (click)="setActiveTab('following')">
+        <span>Following</span>
+        <div class="indicator" *ngIf="activeTab === 'following'"></div>
+      </div>
+    </div>
+
+
+
+    <div class="feed-create-post-container">
+      <app-create-post></app-create-post>
+    </div>
+
+    <div class="feed-list">
+      <div *ngFor="let post of displayedPosts" class="post-card" (click)="openPostDetail(post)">
+        <div class="post-header">
+          <div class="user-info">
+            <div class="avatar-small" [routerLink]="['/profile', post.authorUsername]"
+              (click)="$event.stopPropagation()" style="cursor: pointer;">
+              <img *ngIf="post.authorProfileImage" [src]="post.authorProfileImage" alt="Avatar" class="avatar-img">
+              <span *ngIf="!post.authorProfileImage">{{ post.authorUsername.charAt(0).toUpperCase() }}</span>
+            </div>
+            <div class="post-meta">
+              <span class="name" [routerLink]="['/profile', post.authorUsername]" (click)="$event.stopPropagation()"
+                style="cursor: pointer;">
+                {{ post.authorUsername }}
+              </span>
+              <span class="handle" [routerLink]="['/profile', post.authorUsername]" (click)="$event.stopPropagation()"
+                style="cursor: pointer;">
+                @{{ post.authorUsername }}
+              </span>
+              <span class="dot">·</span>
+              <span class="time">{{ (post.editedDate || post.creationDate) | timeAgo }}</span>
+              <span *ngIf="post.isEdited" class="edited-label"
+                style="color: #a19db9; font-size: 0.8rem; margin-left: 5px;">(Edited)</span>
+
+              <button *ngIf="post.authorUsername !== currentUser?.username" class="btn-follow-sm"
+                [class.following]="isFollowing(post.authorUsername)"
+                (click)="onToggleFollow(post.authorUsername, $event)">
+                {{ isFollowing(post.authorUsername) ? 'Unfollow' : 'Follow' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="post-options" *ngIf="post.authorUsername === currentUser?.username">
+            <button class="btn-options" (click)="toggleMenu(post.id, $event)">
+              <span class="material-symbols-outlined">more_horiz</span>
+            </button>
+            <div class="options-menu" *ngIf="openMenuId === post.id" (click)="$event.stopPropagation()">
+              <button (click)="onStartEdit(post)">
+                <span class="material-symbols-outlined">edit</span> Edit
+              </button>
+              <button class="btn-delete" (click)="requestDeletePost(post.id)">
+                <span class="material-symbols-outlined">delete</span> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-content-area">
+          <!-- Edit Form -->
+          <div *ngIf="editingPostId === post.id" class="edit-form" (click)="$event.stopPropagation()">
+            <textarea [(ngModel)]="editContent" rows="3"></textarea>
+
+            <div class="edit-image-section">
+              <input type="text" [(ngModel)]="editImageUrl" placeholder="Image URL" class="edit-input-url">
+
+              <div class="edit-image-preview" *ngIf="editImageUrl">
+                <img [src]="editImageUrl" alt="Preview" onerror="this.style.display='none'">
+                <button class="btn-remove-edit-image" (click)="removeEditImage()">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="edit-actions">
+              <button class="btn-cancel" (click)="onCancelEdit()">Cancel</button>
+              <button class="btn-save" (click)="onSaveEdit()">Save</button>
+            </div>
+          </div>
+
+          <!-- Normal Content -->
+          <div *ngIf="editingPostId !== post.id" class="post-content">
+            <p>{{ post.content }}</p>
+            <div *ngIf="post.imageUrl" class="post-image-wrapper">
+              <img [src]="post.imageUrl" alt="Post content" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+
+        <div class="post-actions">
+          <button class="action-btn like-btn" [class.liked]="isLikedByMe(post)"
+            (click)="$event.stopPropagation(); onLike(post.id)">
+            <span *ngIf="isLikedByMe(post)" class="material-symbols-outlined filled-icon">favorite</span>
+            <span *ngIf="!isLikedByMe(post)" class="material-symbols-outlined">favorite_border</span>
+            <span class="count">{{ post.likes.length || '' }}</span>
+          </button>
+          <button class="action-btn comment-btn" (click)="$event.stopPropagation(); openPostDetail(post)">
+            <span class="material-symbols-outlined">chat_bubble_outline</span>
+            <span>{{ post.comments.length || '' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Load More Button -->
+      <div *ngIf="hasMorePosts()" class="load-more-container">
+        <button class="btn-load-more" (click)="loadMore()">
+          Load More
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar-right">
+    <app-user-search></app-user-search>
+  </aside>
+
+  <!-- Confirm Delete Modal -->
+  <app-confirmation-modal *ngIf="deletePostId" title="Delete Post?"
+    message="Are you sure you want to delete this post? This action cannot be undone." (confirm)="confirmDelete()"
+    (cancel)="cancelDelete()">
+  </app-confirmation-modal>
+
+  <!-- Post Detail Modal -->
+  <app-post-detail *ngIf="selectedPost" [post]="selectedPost" (close)="closePostDetail()"></app-post-detail>
+</div>

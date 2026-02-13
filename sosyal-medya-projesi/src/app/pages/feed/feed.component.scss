@@ -1,0 +1,598 @@
+// Renk Paleti (Ekran görüntüsüne uygun)
+$bg-dark: #131022; // Çok koyu lacivert
+$surface-dark: #1d1c27; // Kart rengi
+$primary: #3713ec; // Mavi buton rengi
+$border: #2f2b4a;
+$text-main: #ffffff;
+$text-muted: #a19db9;
+
+:host {
+  display: block;
+  background-color: $bg-dark;
+  min-height: 100vh;
+  color: $text-main;
+}
+
+.layout-container {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding-top: 1rem;
+}
+
+/* --- ORTA AKIŞ --- */
+.feed-main {
+  width: 600px;
+  min-height: 100vh;
+  border-left: 1px solid $border;
+  border-right: 1px solid $border;
+}
+
+.feed-header {
+  position: sticky;
+  top: 57px;
+  /* Navbar'ın hemen altına yapış */
+  z-index: 80;
+  display: flex;
+  border-bottom: 1px solid $border;
+  background-color: rgba($bg-dark, 0.85);
+  /* Hafif şeffaf arka plan */
+  backdrop-filter: blur(12px);
+  /* Arkası görünsün */
+
+  .tab-item {
+    flex: 1;
+    /* Eşit genişlik */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 0;
+    cursor: pointer;
+    font-weight: 500;
+    color: $text-muted;
+    transition: color 0.2s, background 0.2s;
+    position: relative;
+    height: 53px;
+    /* Sabit yükseklik */
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: $text-main;
+    }
+
+    &.active {
+      font-weight: 700;
+      color: $text-main;
+    }
+
+    .indicator {
+      position: absolute;
+      bottom: 0;
+      width: 56px;
+      /* Twitter gibi kısa çizgi */
+      height: 4px;
+      background-color: $primary;
+      border-radius: 4px;
+    }
+  }
+}
+
+.feed-create-post-container {
+  padding: 2rem 2rem 1rem 2rem;
+  border-bottom: 1px solid $border;
+}
+
+.post-card {
+  padding: 2rem;
+  border-bottom: 1px solid $border;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .post-header {
+    display: flex;
+    justify-content: space-between;
+    /* Sola user info, sağa menü butonu */
+    align-items: flex-start;
+    margin-bottom: 5px;
+
+    .user-info {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+
+      /* Avatarı dikeyde ortala */
+      .avatar-small {
+        width: 40px;
+        height: 40px;
+        background: $surface-dark;
+        border-radius: 50%;
+        border: 1px solid $border;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+
+        .avatar-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .post-meta {
+        font-size: 0.95rem;
+        display: flex;
+        gap: 5px;
+        align-items: center;
+
+        .name {
+          font-weight: bold;
+        }
+
+        .handle,
+        .time,
+        .dot {
+          color: $text-muted;
+        }
+
+        .btn-follow-sm {
+          background: transparent;
+          border: none;
+          color: $primary;
+          font-weight: bold;
+          font-size: 0.9rem;
+          cursor: pointer;
+          margin-left: 5px;
+          padding: 2px 8px;
+          border-radius: 12px;
+
+          &:hover {
+            background: rgba(55, 19, 236, 0.1);
+          }
+
+          &.following {
+            color: $text-muted;
+
+            &:hover {
+              color: #ef4444;
+              /* Red for unfollow hover */
+              background: rgba(239, 68, 68, 0.1);
+            }
+          }
+        }
+      }
+    }
+
+    .post-options {
+      position: relative;
+
+      .btn-options {
+        background: transparent;
+        border: none;
+        color: $text-muted;
+        font-size: 1.1rem;
+
+        .material-symbols-outlined {
+          font-size: 1.1rem !important;
+        }
+
+        cursor: pointer;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background 0.2s,
+        color 0.2s;
+
+        &:hover {
+          background: rgba($primary, 0.1);
+          color: $primary;
+        }
+      }
+
+      .options-menu {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: $bg-dark;
+        border: 1px solid $border;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        width: 120px;
+        z-index: 10;
+
+        button {
+          display: block;
+          width: 100%;
+          text-align: left;
+          background: transparent;
+          border: none;
+          color: $text-main;
+          padding: 10px;
+          cursor: pointer;
+
+          &:hover {
+            background: $surface-dark;
+          }
+
+          &.btn-delete {
+            color: #ef4444;
+
+            &:hover {
+              background: rgba(239, 68, 68, 0.1);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .post-content-area {
+    padding-left: 50px;
+    padding-right: 50px;
+    /* İçeriği daraltmak için sağdan boşluk */
+    margin-bottom: 10px;
+
+    .edit-form {
+      textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid $border;
+        color: white;
+        border-radius: 0;
+        padding: 8px 0;
+        min-height: 60px;
+        resize: none;
+        margin-bottom: 12px;
+        font-size: 1rem;
+        outline: none;
+        font-family: inherit;
+        line-height: 1.5;
+
+        &:focus {
+          border-bottom-color: $primary;
+        }
+      }
+
+      .edit-image-section {
+        margin-bottom: 10px;
+
+        .edit-input-url {
+          width: 100%;
+          background: $surface-dark;
+          border: 1px solid $border;
+          border-radius: 8px;
+          padding: 8px;
+          color: white;
+          margin-bottom: 8px;
+        }
+
+        .edit-image-preview {
+          position: relative;
+          max-height: 150px;
+          overflow: hidden;
+          border-radius: 8px;
+          border: 1px solid $border;
+          display: flex;
+          justify-content: center;
+          background: black;
+
+          img {
+            max-width: 100%;
+            max-height: 150px;
+            object-fit: contain;
+          }
+
+          .btn-remove-edit-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+
+            &:hover {
+              background: rgba(255, 255, 255, 0.2);
+            }
+          }
+        }
+      }
+
+      .edit-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+
+        button {
+          padding: 6px 16px;
+          border-radius: 20px;
+          border: none;
+          cursor: pointer;
+          font-weight: 600;
+          font-size: 0.85rem;
+          transition: all 0.2s;
+
+          &.btn-cancel {
+            background: transparent;
+            color: $text-muted;
+
+            &:hover {
+              color: $text-main;
+            }
+          }
+
+          &.btn-save {
+            background: $primary;
+            color: white;
+
+            &:hover {
+              background: lighten($primary, 10%);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /* .post-content düzenlemesi: post-content-area içine taşındığı için class adını koruyabiliriz veya güncelleyebiliriz. HTML'de direk post-content kullandık */
+  .post-content {
+    color: $text-main;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 12px;
+
+    p {
+      margin-bottom: 10px;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .post-image-wrapper {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid $border;
+      max-height: 400px;
+      /* Reduced from 500px slightly to address "too big" concern */
+      display: flex;
+      justify-content: center;
+      background-color: black;
+
+      img {
+        max-width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        /* Görselin tamamı görünsün */
+      }
+    }
+  }
+
+  .post-actions {
+    padding-left: 50px;
+    display: flex;
+    justify-content: flex-start;
+    /* Sola yasla */
+    gap: 30px;
+    /* Aralarına boşluk */
+    margin-top: 10px;
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      color: $text-muted;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+
+      .material-symbols-outlined {
+        font-size: 1.2rem !important; // Slightly larger for visibility but controlled
+        padding: 8px;
+        border-radius: 50%;
+        transition: background 0.2s;
+        margin: -8px 0; // Compensate for padding to avoid layout shift
+      }
+
+      &:hover {
+        color: $primary;
+
+        .material-symbols-outlined {
+          background: rgba($primary, 0.1);
+        }
+      }
+
+      &.like-btn:hover {
+        color: #f91880;
+
+        .material-symbols-outlined {
+          background: rgba(#f91880, 0.1);
+        }
+      }
+
+      &.like-btn.liked {
+        color: #f91880;
+
+        span {
+          color: #f91880;
+        }
+      }
+    }
+  }
+
+  .comments-section {
+    padding-left: 50px;
+    margin-top: 15px;
+    border-top: 1px solid $border;
+    padding-top: 10px;
+
+    .comment-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+
+      input {
+        flex: 1;
+        background: $surface-dark;
+        border: 1px solid $border;
+        border-radius: 20px;
+        padding: 8px 12px;
+        color: white;
+      }
+
+      button {
+        background: $primary;
+        color: white;
+        border: none;
+        padding: 0 15px;
+        border-radius: 20px;
+        cursor: pointer;
+      }
+    }
+
+    .comment-item {
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      color: $text-muted;
+
+      strong {
+        color: white;
+      }
+    }
+  }
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .modal-content {
+    background: $surface-dark;
+    padding: 30px;
+    border-radius: 16px;
+    border: 1px solid $border;
+    text-align: center;
+
+    h3 {
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+
+      button {
+        padding: 10px 20px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+
+        &.btn-cancel {
+          background: transparent;
+          border: 1px solid $border;
+          color: white;
+        }
+
+        &.btn-confirm-delete {
+          background: #ef4444;
+          color: white;
+        }
+      }
+    }
+  }
+}
+
+/* --- LOAD MORE BUTTON --- */
+.load-more-container {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  border-bottom: 1px solid $border;
+
+  .btn-load-more {
+    padding: 12px 32px;
+    background-color: transparent;
+    border: 1px solid $primary;
+    color: $primary;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background-color: rgba($primary, 0.1);
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+  }
+}
+
+/* --- SAĞ PANEL --- */
+.sidebar-right {
+  width: 350px;
+  position: fixed;
+  /* Fixed konumlandırma */
+  right: 40px;
+  /* Sayfanın en sağı */
+  top: 57px;
+  /* Navbar'ın altı */
+  height: calc(100vh - 57px);
+  padding: 20px;
+  background-color: $bg-dark;
+  /* Soluna çizgi removed */
+  z-index: 90;
+  overflow-y: auto;
+  /* İçerik uzunsa scroll olsun */
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: $border;
+    border-radius: 3px;
+  }
+
+  @media(max-width: 1000px) {
+    display: none;
+  }
+
+  // Sections removed from HTML
+  // .search-box { ... }
+  // .trending-card { ... }
+  // .who-to-follow { ... }
+}

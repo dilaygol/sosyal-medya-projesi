@@ -1,0 +1,80 @@
+$bg-dark: #131022;
+$surface-dark: #1d1c27;
+$border: #2f2b4a;
+$text-main: #ffffff;
+$text-muted: #a19db9;
+$primary: #3713ec;
+$danger: #ef4444;
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    z-index: 3000;
+    /* Higher than post-detail overlay */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: $surface-dark;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    border: 1px solid $border;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+
+    h3 {
+        color: $text-main;
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+
+    p {
+        color: $text-muted;
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+    }
+
+    .modal-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+
+        button {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+
+            &.btn-cancel {
+                background: transparent;
+                border: 1px solid $border;
+                color: $text-main;
+
+                &:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                }
+            }
+
+            &.btn-confirm {
+                background: $danger;
+                color: white;
+
+                &:hover {
+                    background: darken($danger, 10%);
+                }
+            }
+        }
+    }
+}

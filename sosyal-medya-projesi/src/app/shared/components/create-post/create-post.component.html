@@ -1,0 +1,34 @@
+<div class="create-post-card" *ngIf="currentUser">
+    <div class="cp-layout">
+        <div class="avatar">
+            <img *ngIf="currentUser.profilePhotoUrl" [src]="currentUser.profilePhotoUrl" alt="Avatar"
+                style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+            <span *ngIf="!currentUser.profilePhotoUrl">{{ currentUser.username.charAt(0).toUpperCase() }}</span>
+        </div>
+        <div class="cp-form">
+            <form [formGroup]="postForm" (ngSubmit)="onSubmitPost()">
+                <textarea formControlName="content" placeholder="What's happening?"></textarea>
+
+                <div class="input-url" *ngIf="showImageUrlInput">
+                    <input formControlName="imageUrl" type="text" placeholder="Image URL" #imageUrlInput>
+                </div>
+
+                <div class="image-preview" *ngIf="postForm.get('imageUrl')?.value">
+                    <img [src]="postForm.get('imageUrl')?.value" alt="Preview" onerror="this.style.display='none'">
+                    <button type="button" class="btn-remove-image" (click)="removeImage()">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+
+                <div class="cp-footer">
+                    <div class="cp-actions-left">
+                        <button type="button" class="btn-icon" (click)="toggleImageInput()" title="Add Image">
+                            <span class="material-symbols-outlined">image</span>
+                        </button>
+                    </div>
+                    <button type="submit" class="btn-post" [disabled]="postForm.invalid">Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

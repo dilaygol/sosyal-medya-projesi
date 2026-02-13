@@ -1,0 +1,349 @@
+@use 'sass:color';
+@import url('https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&display=swap');
+
+// --- Değişkenler (Login ile aynı tutarlılıkta) ---
+$bg-dark: #131022;
+$surface-dark: #1d1c27;
+$primary-color: #3713ec;
+$accent-color: #816bfb;
+$text-main: #ffffff;
+$text-muted: #a19db9;
+$text-placeholder: #565076;
+$border-color: #3f3b54;
+$success-color: #10b981;
+$error-color: #ef4444;
+
+:host {
+    display: block;
+    height: 100vh;
+    width: 100vw;
+    font-family: 'Spline Sans', 'Inter', system-ui, sans-serif;
+    background-color: $bg-dark;
+    color: $text-main;
+    overflow: hidden;
+}
+
+.auth-container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+/* --- SOL TARAF (Görsel Alan) --- */
+.auth-visual {
+    flex: 1;
+    background-image: url('../../../assets/background.png');
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 4rem;
+    overflow: hidden;
+
+    // Karartma
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to top, rgba(19, 16, 34, 0.95) 0%, rgba(19, 16, 34, 0.5) 100%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .visual-content {
+        z-index: 2;
+        max-width: 500px;
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+
+            .highlight {
+                background: linear-gradient(to right, $accent-color, #ffffff);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+        }
+
+        p {
+            color: $text-muted;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        font-weight: 700;
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+        letter-spacing: -0.5px;
+
+        .icon {
+            background: $primary-color;
+            padding: 6px 12px;
+            border-radius: 10px;
+            margin-right: 12px;
+            box-shadow: 0 0 15px rgba(55, 19, 236, 0.4);
+        }
+    }
+
+    .footer-badges {
+        display: flex;
+        gap: 20px;
+        color: $text-muted;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+}
+
+/* --- SAĞ TARAF (Form Alanı) --- */
+.auth-form-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    background-color: $bg-dark;
+    padding: 2rem;
+    overflow-y: auto;
+
+    .form-content {
+        width: 100%;
+        max-width: 450px;
+    }
+}
+
+/* Header */
+.auth-header {
+    margin-bottom: 2rem;
+    margin-top: 5rem;
+
+    h2 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: white;
+        letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+        color: $text-muted;
+        margin-bottom: 2rem;
+    }
+}
+
+/* Toggle Butonları */
+.toggle-auth {
+    display: flex;
+    background: $surface-dark;
+    padding: 6px;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+    border: 1px solid $border-color;
+
+    .btn-toggle {
+        flex: 1;
+        text-align: center;
+        padding: 12px;
+        border-radius: 12px;
+        color: $text-muted;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        font-weight: 500;
+
+        &.active {
+            background: $primary-color;
+            color: white;
+            box-shadow: 0 4px 12px rgba(55, 19, 236, 0.3);
+        }
+
+        &:hover:not(.active) {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+    }
+}
+
+/* Input Alanları */
+.input-group {
+    margin-bottom: 1.5rem;
+
+    label {
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 0.6rem;
+        font-weight: 500;
+        color: #e4e4e7;
+    }
+
+    .input-wrapper {
+        position: relative;
+
+        input {
+            width: 100%;
+            background-color: $surface-dark !important;
+            border: 1px solid $border-color;
+            border-radius: 14px;
+            padding: 14px 40px 14px 15px;
+            color: white !important;
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+
+            &:focus {
+                border-color: $primary-color;
+                box-shadow: 0 0 0 4px rgba(55, 19, 236, 0.15);
+                background-color: #232130 !important;
+            }
+
+            &::placeholder {
+                color: $text-placeholder;
+            }
+        }
+
+        // Genel Sağ İkon
+        .icon-right {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: $text-placeholder;
+        }
+
+        // Onay İkonu (Yeşil Tik)
+        .check-icon {
+            @extend .icon-right; // icon-right özelliklerini miras al
+            color: $success-color;
+        }
+
+        // Göz İkonu
+        .eye-icon {
+            @extend .icon-right; // Pozisyonlamayı miras al
+            cursor: pointer;
+            user-select: none;
+            z-index: 10;
+            pointer-events: auto;
+
+            &:active {
+                transform: translateY(-50%) scale(0.9);
+            }
+        }
+    }
+
+    // Başarılı Metin (Username available vs.)
+    .success-text {
+        color: $success-color;
+        font-size: 0.85rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .error-text {
+        color: $error-color;
+        font-size: 0.85rem;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    // Şifre Güç Çubuğu
+    .password-strength {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+        margin-bottom: 6px;
+
+        .bar {
+            flex: 1;
+            height: 4px;
+            background: #27272a;
+            border-radius: 10px;
+            transition: background 0.3s;
+
+            &.filled {
+                background: $success-color;
+                box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+            }
+        }
+    }
+}
+
+/* Ana Buton */
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: $primary-color;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 15px rgba(55, 19, 236, 0.4);
+
+    &:hover {
+        background: color.adjust($primary-color, $lightness: -5%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(55, 19, 236, 0.5);
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+}
+
+/* Alt Linkler */
+.login-link {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: $text-muted;
+
+    a {
+        color: $primary-color;
+        text-decoration: none;
+        font-weight: 600;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.error-msg {
+    color: $error-color;
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* Mobil */
+@media (max-width: 900px) {
+    .auth-visual {
+        display: none;
+    }
+
+    .auth-form-wrapper {
+        padding: 1.5rem;
+    }
+}

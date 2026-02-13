@@ -1,0 +1,179 @@
+<div class="overlay" (click)="onClose($event)">
+    <!-- Modal Container: Adds 'text-only-mode' class if no image -->
+    <app-confirmation-modal *ngIf="commentToDelete" title="Delete Comment?"
+        message="Are you sure you want to delete this comment?" (confirm)="confirmDeleteComment()"
+        (cancel)="cancelDeleteComment()">
+    </app-confirmation-modal>
+
+    <div class="modal-container" [class.text-only-mode]="!post.imageUrl" (click)="$event.stopPropagation()">
+
+        <!-- LEFT: Image (Only if exists) -->
+        <div class="media-column" *ngIf="post.imageUrl">
+            <img [src]="post.imageUrl" alt="Post Content">
+        </div>
+
+        <!-- RIGHT: Content & Comments -->
+        <div class="content-column">
+
+            <!-- Header -->
+            <div class="d-header">
+                <div class="user-info">
+                    <div class="avatar" [routerLink]="['/profile', post.authorUsername]" (click)="close.emit()"
+                        style="cursor: pointer;">
+                        <img *ngIf="post.authorProfileImage" [src]="post.authorProfileImage" alt="Avatar"
+                            class="avatar-img">
+                        <span *ngIf="!post.authorProfileImage">{{ post.authorUsername.charAt(0).toUpperCase() }}</span>
+                    </div>
+                    <div class="meta">
+                        <span class="username" [routerLink]="['/profile', post.authorUsername]" (click)="close.emit()"
+                            style="cursor: pointer;">
+                            {{ post.authorUsername }}
+                        </span>
+                        <button *ngIf="post.authorUsername !== currentUser?.username" class="btn-follow-sm"
+                            [class.following]="isFollowing(post.authorUsername)"
+                            (click)="onToggleFollow(post.authorUsername)">
+                            {{ isFollowing(post.authorUsername) ? 'Unfollow' : 'Follow' }}
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-close" (click)="close.emit()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div class="d-body">
+                <!-- Post Caption/Content as the first item -->
+                <div class="caption-section">
+                    <div class="avatar-small" [routerLink]="['/profile', post.authorUsername]" (click)="close.emit()"
+                        style="cursor: pointer;">
+                        <img *ngIf="post.authorProfileImage" [src]="post.authorProfileImage" alt="Avatar"
+                            class="avatar-img">
+                        <span *ngIf="!post.authorProfileImage">{{ post.authorUsername.charAt(0).toUpperCase() }}</span>
+                    </div>
+                    <div class="caption-content-wrapper">
+                        <div class="caption-header">
+                            <span class="username" [routerLink]="['/profile', post.authorUsername]"
+                                (click)="close.emit()" style="cursor: pointer;">
+                                {{ post.authorUsername }}
+                            </span>
+                            <span class="dot">·</span>
+                            <span class="time">{{ (post.editedDate || post.creationDate) | timeAgo }}</span>
+                            <span *ngIf="post.isEdited" class="edited-label"
+                                style="color: #a19db9; font-size: 0.8rem; margin-left: 5px;">(Edited)</span>
+                        </div>
+                        <div class="caption-body">
+                            <span class="text">{{ post.content }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Comments List -->
+                <div class="comments-list">
+                    <div class="comment-item" *ngFor="let comment of displayedComments">
+                        <div class="avatar-small" [routerLink]="['/profile', comment.authorUsername]"
+                            (click)="close.emit()" style="cursor: pointer;">
+                            <img *ngIf="comment.authorProfileImage" [src]="comment.authorProfileImage" alt="Avatar"
+                                class="avatar-img">
+                            <span *ngIf="!comment.authorProfileImage">{{
+                                comment.authorUsername.charAt(0).toUpperCase() }}</span>
+                        </div>
+                        <div class="comment-content-wrapper">
+                            <!-- Normal Display -->
+                            <div class="comment-bubble" *ngIf="editingCommentId !== comment.id">
+                                <div class="comment-header">
+                                    <span class="name" [routerLink]="['/profile', comment.authorUsername]"
+                                        (click)="close.emit()" style="cursor: pointer;">{{
+                                        comment.authorUsername }}</span>
+                                    <span class="dot">·</span>
+                                    <span class="time">{{ (comment.editedDate || comment.date) | timeAgo }}</span>
+                                    <span *ngIf="comment.isEdited" class="edited-label"
+                                        style="color: #a19db9; font-size: 0.75rem; margin-left: 4px;">(Edited)</span>
+                                </div>
+
+                                <div class="comment-body-row">
+                                    <span class="text">{{ comment.content }}</span>
+
+                                    <div class="comment-actions-right">
+                                        <!-- Three-dot menu for own comments (before like button) -->
+                                        <div class="comment-options" [class.active]="openCommentMenuId === comment.id"
+                                            *ngIf="comment.authorUsername === currentUser?.username">
+                                            <button class="btn-comment-options"
+                                                (click)="toggleCommentMenu(comment.id, $event)">
+                                                <span class="material-symbols-outlined">more_horiz</span>
+                                            </button>
+                                            <div class="comment-options-menu" *ngIf="openCommentMenuId === comment.id"
+                                                (click)="$event.stopPropagation()">
+                                                <button (click)="onStartEditComment(comment)">
+                                                    <span class="material-symbols-outlined">edit</span> Edit
+                                                </button>
+                                                <button class="btn-delete" (click)="onDeleteComment(comment)">
+                                                    <span class="material-symbols-outlined">delete</span> Delete
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Like button -->
+                                        <button class="btn-like-comment" (click)="toggleCommentLike(comment)">
+                                            <span *ngIf="isCommentLikedByMe(comment)"
+                                                class="material-symbols-outlined filled-icon">favorite</span>
+                                            <span *ngIf="!isCommentLikedByMe(comment)"
+                                                class="material-symbols-outlined">favorite_border</span>
+                                            <span class="likes-count" *ngIf="comment.likes?.length">{{
+                                                comment.likes.length }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Edit Form -->
+                            <div class="comment-edit-form" *ngIf="editingCommentId === comment.id">
+                                <textarea [(ngModel)]="editCommentContent" rows="1"></textarea>
+                                <div class="edit-actions-sm">
+                                    <button class="btn-cancel-sm" (click)="onCancelEditComment()">Cancel</button>
+                                    <button class="btn-save-sm" (click)="onSaveEditComment(comment)">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Load More Comments Button -->
+                    <div class="load-more-comments" *ngIf="hasMoreComments()">
+                        <button class="btn-load-more" (click)="loadMoreComments()">
+                            Load More Comments
+                        </button>
+                    </div>
+
+                    <div class="no-comments" *ngIf="post.comments.length === 0">
+                        No comments yet. Be the first!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer (Actions & Input) -->
+            <div class="d-footer">
+                <div class="actions">
+                    <button class="btn-action" (click)="onLike()">
+                        <span *ngIf="isLikedByMe()" class="material-symbols-outlined filled-icon">favorite</span>
+                        <span *ngIf="!isLikedByMe()" class="material-symbols-outlined">favorite_border</span>
+                    </button>
+                    <button class="btn-action">
+                        <span class="material-symbols-outlined">chat_bubble_outline</span>
+                    </button>
+
+                </div>
+                <div class="likes-count">{{ post.likes.length }} likes</div>
+                <div class="post-time">{{ (post.editedDate || post.creationDate) | timeAgo }}</div>
+
+                <form [formGroup]="commentForm" (ngSubmit)="onSubmitComment()" class="comment-input-area">
+                    <input type="text" formControlName="text" placeholder="Add a comment...">
+                    <button type="submit"
+                        [disabled]="commentForm.invalid || !commentForm.value.text.trim()">Post</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

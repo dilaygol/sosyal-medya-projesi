@@ -1,0 +1,111 @@
+$bg-dark: #131022;
+$surface-dark: #1d1c27;
+$primary: #3713ec;
+$text-color: #ffffff;
+$border-color: #2f2b4a;
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: rgba($bg-dark, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid $border-color;
+  padding: 0.7rem 0;
+  margin: 0 40px;
+  /* Sayfa boşluklarıyla uyumlu */
+  border-radius: 0 0 20px 20px;
+  /* Köşeleri yuvarlat */
+}
+
+.nav-container {
+  width: 100%;
+  /* Tam genişlik */
+  display: flex;
+  justify-content: space-between; // Logo sola, Profil sağa yapışır
+  align-items: center;
+  padding: 0 20px;
+  /* Sidebar padding ile uyumlu (nav margin + 20px = sidebar margin + 20px) */
+}
+
+.nav-logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: $text-color;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .logo-icon {
+    background: $primary;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    color: white;
+  }
+}
+
+// .nav-links SİLİNDİ
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  .profile-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: white;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      background: #a19db9;
+      color: $bg-dark;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .username {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+  }
+
+  .btn-logout {
+    background: transparent;
+    border: 1px solid $border-color;
+    color: #ef4444; // Kırmızımsı
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+
+    &:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: #ef4444;
+    }
+  }
+
+  .btn-login {
+    background: $primary;
+    color: white;
+    padding: 8px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+}

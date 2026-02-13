@@ -1,0 +1,29 @@
+<aside class="sidebar-left">
+    <div class="menu-group">
+        <a routerLink="/feed" class="menu-item" routerLinkActive="active">
+            <span class="material-symbols-outlined icon">home</span> Home
+        </a>
+
+        <a *ngIf="currentUser" [routerLink]="['/profile', currentUser.username]" class="menu-item"
+            routerLinkActive="active">
+            <span class="material-symbols-outlined icon">person</span> Profile
+        </a>
+
+        <!-- Post Button -->
+        <div class="post-btn-container" (click)="openPostModal()">
+            <button class="btn-sidebar-post">Post</button>
+        </div>
+
+    </div>
+    <div class="menu-item mt-auto">
+        <span class="material-symbols-outlined icon">settings</span> Settings
+    </div>
+</aside>
+
+<!-- Create Post Modal -->
+<div class="modal-overlay" *ngIf="isPostModalOpen" (click)="closePostModal()">
+    <div class="modal-content-post" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="closePostModal()">✕</button>
+        <app-create-post (postCreated)="closePostModal()"></app-create-post>
+    </div>
+</div>

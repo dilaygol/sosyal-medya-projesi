@@ -1,0 +1,97 @@
+<div class="auth-container">
+  <div class="auth-visual">
+    <div class="visual-content">
+      <div class="logo">
+        <span class="material-symbols-outlined icon">auto_awesome</span> Social App
+      </div>
+      <h1>Connect.<br>Share.<br><span class="highlight">Inspire.</span></h1>
+      <p>Welcome to the future of social connection. Join a community of creators, thinkers, and innovators building
+        tomorrow.</p>
+    </div>
+  </div>
+
+  <div class="auth-form-wrapper">
+    <div class="form-content">
+
+      <div class="auth-header">
+        <h2>Create an Account</h2>
+        <p class="subtitle">Enter your details below to join the community.</p>
+
+        <div class="toggle-auth">
+          <a routerLink="/auth/login" class="btn-toggle">Sign In</a>
+          <a class="btn-toggle active">Create Account</a>
+        </div>
+      </div>
+
+      <div class="auth-body">
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+          <div class="input-group">
+            <label>Username</label>
+            <div class="input-wrapper">
+              <input type="text" formControlName="username" placeholder=" ">
+              <span class="material-symbols-outlined icon-right"
+                *ngIf="!registerForm.get('username')?.valid">person</span>
+              <span *ngIf="registerForm.get('username')?.valid && registerForm.get('username')?.dirty"
+                class="material-symbols-outlined check-icon">check_circle</span>
+            </div>
+            <small class="success-text"
+              *ngIf="registerForm.get('username')?.valid && registerForm.get('username')?.dirty">Username
+              available</small>
+            <small class="error-text"
+              *ngIf="registerForm.get('username')?.hasError('usernameTaken') && registerForm.get('username')?.dirty">Username
+              already taken</small>
+          </div>
+
+          <div class="input-group">
+            <label>Email address</label>
+            <div class="input-wrapper">
+              <input type="email" formControlName="email" placeholder="name@example.com">
+              <span class="material-symbols-outlined icon-right">mail</span>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+              <input [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                placeholder="Create a password">
+
+              <span class="icon-right eye-icon" (mousedown)="showPassword = true" (mouseup)="showPassword = false"
+                (mouseleave)="showPassword = false" (touchstart)="showPassword = true"
+                (touchend)="showPassword = false">
+                <span class="material-symbols-outlined">{{ showPassword ? 'visibility' : 'visibility_off' }}</span>
+              </span>
+            </div>
+
+            <div class="password-strength">
+              <div class="bar" [class.filled]="passwordStrengthScore >= 1"></div>
+              <div class="bar" [class.filled]="passwordStrengthScore >= 2"></div>
+              <div class="bar" [class.filled]="passwordStrengthScore >= 3"></div>
+              <div class="bar" [class.filled]="passwordStrengthScore >= 4"></div>
+            </div>
+
+            <small *ngIf="passwordStrengthScore < 4" style="color: #a19db9;">
+              Your password must include at least
+              <span *ngIf="registerForm.get('password')?.value?.length < 8">8 characters, </span>
+              <span *ngIf="!registerForm.get('password')?.value?.match('[0-9]')">a number,</span>
+              <span *ngIf="!registerForm.get('password')?.value?.match('[A-Z]')">uppercase and lowercase letters </span>
+              <span *ngIf="!registerForm.get('password')?.value?.match('[!@#$%^&*]')">and a special character.</span>
+            </small>
+            <small *ngIf="passwordStrengthScore === 4" style="color: #10b981;">Strong Password! <span
+                class="material-symbols-outlined"
+                style="font-size: 1em; vertical-align: middle;">rocket_launch</span></small>
+          </div>
+
+          <button type="submit" class="btn-primary" [disabled]="registerForm.invalid || passwordStrengthScore < 4">Get
+            started</button>
+
+          <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+          <p *ngIf="successMessage" class="success-msg">{{ successMessage }}</p>
+        </form>
+
+        <p class="login-link">Already have an account? <a routerLink="/auth/login">Sign In</a></p>
+      </div>
+    </div>
+  </div>
+</div>

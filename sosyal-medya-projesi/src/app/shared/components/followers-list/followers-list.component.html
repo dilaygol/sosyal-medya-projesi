@@ -1,0 +1,51 @@
+<div class="modal-overlay" (click)="onOverlayClick($event)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <!-- Header -->
+        <div class="modal-header">
+            <h2>{{ getModalTitle() }}</h2>
+            <button class="close-btn" (click)="onClose()">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <span class="material-symbols-outlined search-icon">search</span>
+            <input type="text" [(ngModel)]="searchQuery" (input)="onSearch()" placeholder="Search" class="search-input">
+        </div>
+
+        <!-- User List -->
+        <div class="user-list">
+            <div *ngFor="let user of displayedUsers" class="user-item" (click)="onUserClick(user.username)">
+                <div class="user-info">
+                    <div class="avatar">
+                        <img *ngIf="user.profilePhotoUrl" [src]="user.profilePhotoUrl" alt="Avatar">
+                        <span *ngIf="!user.profilePhotoUrl">{{ user.username.charAt(0).toUpperCase() }}</span>
+                    </div>
+                    <div class="user-details">
+                        <span class="name">{{ user.fullName || user.username }}</span>
+                        <span class="handle">@{{ user.username }}</span>
+                    </div>
+                </div>
+
+                <button *ngIf="currentUser && user.username !== currentUser.username" class="btn-follow"
+                    [class.following]="isFollowingUser(user.username)" (click)="onToggleFollow(user.username, $event)">
+                    {{ isFollowingUser(user.username) ? 'Unfollow' : 'Follow' }}
+                </button>
+            </div>
+
+            <!-- Load More Button -->
+            <div *ngIf="hasMoreUsers()" class="load-more-container">
+                <button class="btn-load-more" (click)="loadMore()">
+                    Load More
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div *ngIf="filteredUsers.length === 0" class="empty-state">
+                <span class="material-symbols-outlined">person_off</span>
+                <p>{{ searchQuery ? 'User not found' : 'No users yet' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
